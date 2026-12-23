@@ -25,7 +25,7 @@
     <header>
       <button id="menu" aria-label="Show feeds" aria-expanded="false">☰</button>
       <h1 id="title">All articles</h1>
-      <button id="mute" class="primary">Mute a word</button>
+      <button id="mute" class="primary" hidden>Mute a word</button>
       <div class="tools" id="tools">
         <input id="search" type="search" placeholder="Search articles" aria-label="Search articles">
         <label class="check"><input id="unread" type="checkbox"> Unread only</label>
@@ -74,6 +74,6 @@
     </form>
   </dialog>
 
-  <div id="toast" role="status" hidden><span id="toast-text"></span><button id="undo" hidden>Undo</button></div>
+  <div id="toast" role="status" hidden></div>
 </body>
 </html>

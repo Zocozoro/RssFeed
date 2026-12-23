@@ -40,14 +40,11 @@ async function api(method, path, body) {
 }
 
 let toastTimer;
-let undoable = [];                 // articles marked read since the toast appeared
-function toast(message, undo = false) {
-  if (!undo) undoable = [];
-  $('toast-text').textContent = message;
-  $('undo').hidden = !undo;
+function toast(message) {
+  $('toast').textContent = message;
   $('toast').hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $('toast').hidden = true; undoable = []; }, undo ? 7000 : 5000);
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 5000);
 }
 
 // Runs a button's work with the button disabled, and reports any failure.
@@ -178,6 +175,7 @@ function renderNav() {
   const feed = view.type === 'feed' ? feedOf(view.id) : null;
   $('title').textContent = feed?.title ?? { all: 'All articles', mutes: 'Muted words', folder: folderLabel(view.name) }[view.type];
   $('tools').hidden = view.type === 'mutes';
+  $('mute').hidden = view.type !== 'mutes';
   $('feed-bar').hidden = !feed;
   if (feed) $('feed-bar').replaceChildren(...[
     feed.error && h('span', { className: 'problem' }, feed.error),
@@ -224,23 +222,10 @@ async function markRead(a, row) {
   try {
     await setRead(a, true);
     paint(a, row);
-    undoable.push([a, row]);
-    toast(`${plural(undoable.length, 'article')} marked read`, true);
     const hadFocus = row.contains(document.activeElement) || document.activeElement === document.body;
     if ($('unread').checked) { row.hidden = true; tidyDays(); }
     if (hadFocus) nextUnread(row)?.focus({ preventScroll: true });
     if ($('unread').checked) await topUp();
-  } catch (e) { toast(e.message); }
-}
-
-async function undoRead() {
-  const items = undoable;
-  $('toast').hidden = true;
-  undoable = [];
-  try {
-    for (const [a, row] of items) { await setRead(a, false); paint(a, row); row.hidden = false; }
-    // The list may have been redrawn since, in which case these rows are no longer on the page.
-    if (items.some(([, row]) => !row.isConnected)) await reload(); else tidyDays();
   } catch (e) { toast(e.message); }
 }
 
@@ -274,15 +259,11 @@ function paint(a, row) { row.classList.toggle('read', a.read); }
 function articleRow(a) {
   const feed = feedOf(a.feedId);
   const row = h('article', {});
-  const opened = () => setRead(a, true).then(() => paint(a, row), e => toast(e.message));
   const image = a.image && h('img', { alt: '', loading: 'lazy', referrerPolicy: 'no-referrer', onerror: e => e.target.remove(), src: a.image });
 
   row.append(
     h('div', { className: 'words' },
-      h('h3', {}, a.link ? h('a', {
-        href: a.link, target: '_blank', rel: 'noopener noreferrer',
-        onclick: opened, onauxclick: e => { if (e.button === 1) opened(); },
-      }, a.title) : a.title),
+      h('h3', {}, a.link ? h('a', { href: a.link, target: '_blank', rel: 'noopener noreferrer' }, a.title) : a.title),
       h('p', { className: 'meta' }, `${feed?.title ?? 'Removed feed'}, ${new Date(a.published).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`,
         h('button', { className: 'text unmark', onclick: () => setRead(a, false).then(() => paint(a, row), e => toast(e.message)) }, 'Mark unread')),
       a.summary && h('p', { className: 'summary' }, a.summary)),
@@ -478,7 +459,6 @@ $('mark-read').onclick = e => busy(e.target, null, async () => {
   toast(marked ? `Marked ${plural(marked, 'article')} read` : 'Nothing unread here');
 });
 $('unread').checked = localStorage.getItem('unread') !== '0';
-$('undo').onclick = undoRead;
 $('unread').onchange = () => { localStorage.setItem('unread', $('unread').checked ? '1' : '0'); reload(); };
 
 let searchTimer;
