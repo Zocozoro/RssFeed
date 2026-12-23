@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Feeds</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="app.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <aside id="sidebar">
+    <nav id="nav" aria-label="Feeds"></nav>
+    <div class="side-actions">
+      <button id="add-feed">Add feed</button>
+      <button id="import">Import OPML</button>
+      <a class="button" href="/api/opml" download="subscriptions.opml">Export OPML</a>
+      <input id="opml-file" type="file" accept=".opml,.xml" hidden>
+    </div>
+  </aside>
+  <div id="scrim" hidden></div>
+
+  <main>
+    <header>
+      <button id="menu" aria-label="Show feeds" aria-expanded="false">☰</button>
+      <h1 id="title">All articles</h1>
+      <button id="mute" class="primary">Mute a word</button>
+      <div class="tools" id="tools">
+        <input id="search" type="search" placeholder="Search articles" aria-label="Search articles">
+        <label class="check"><input id="unread" type="checkbox"> Unread only</label>
+        <button id="mark-read">Mark all read</button>
+        <button id="refresh">Refresh</button>
+      </div>
+    </header>
+    <div id="feed-bar" hidden></div>
+    <button id="hidden-note" hidden></button>
+    <div id="content" aria-live="off"></div>
+    <button id="more" hidden>Show more</button>
+  </main>
+
+  <dialog id="mute-dialog" aria-labelledby="mute-heading">
+    <form id="mute-form">
+      <h2 id="mute-heading">Mute a word</h2>
+      <label for="mute-phrase">Word or phrase</label>
+      <input id="mute-phrase" autocomplete="off" placeholder="World Cup, FIFA" aria-describedby="mute-help">
+      <p id="mute-help" class="hint">Separate several with commas. Only whole words count, so “art” won’t hide “party”.</p>
+      <fieldset>
+        <legend>For how long</legend>
+        <div class="choices" id="durations"></div>
+      </fieldset>
+      <div id="until-row" hidden>
+        <label for="mute-until">Until the end of</label>
+        <input id="mute-until" type="date">
+      </div>
+      <label class="check"><input id="mute-headline" type="checkbox"> Check headlines only</label>
+      <p class="hint">Otherwise the summary, tags and link are checked too.</p>
+      <p id="mute-preview" class="preview" role="status"></p>
+      <p class="error" role="alert"></p>
+      <div class="row"><button type="button" data-close>Cancel</button><button class="primary" id="mute-submit">Mute</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="feed-dialog" aria-labelledby="feed-heading">
+    <form id="feed-form">
+      <h2 id="feed-heading">Add feed</h2>
+      <div id="feed-url-row"><label for="feed-url">Website or feed address</label>
+      <input id="feed-url" autocomplete="off" inputmode="url" placeholder="example.com"></div>
+      <div id="feed-title-row"><label for="feed-title">Name</label><input id="feed-title" autocomplete="off"></div>
+      <label for="feed-folder">Folder (optional)</label>
+      <input id="feed-folder" autocomplete="off" list="folders"><datalist id="folders"></datalist>
+      <p class="error" role="alert"></p>
+      <div class="row"><button type="button" data-close>Cancel</button><button class="primary" id="feed-submit">Add</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" hidden><span id="toast-text"></span><button id="undo" hidden>Undo</button></div>
+</body>
+</html>
